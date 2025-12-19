@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengumuman Peringkat Kelas</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#4facfe,#00f2fe);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+}
+.container {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,.2);
+    position: relative;
+}
+h1 {
+    color:#0077b6;
+    font-size: 22px;
+}
+input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 10px;
+    border:1px solid #ccc;
+    font-size:16px;
+}
+button {
+    margin-top: 15px;
+    padding: 12px;
+    width:100%;
+    border:none;
+    border-radius:10px;
+    background:#0077b6;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+button:hover {
+    background:#023e8a;
+}
+.result {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    display:none;
+}
+.rank-top {
+    background:#d8f3dc;
+}
+.rank-mid {
+    background:#fff3cd;
+}
+.quote {
+    margin-top:15px;
+    font-style: italic;
+    font-size: 14px;
+    color:#444;
+}
+.footer {
+    margin-top:15px;
+    font-size:12px;
+    color:#555;
+}
+
+/* CONFETTI */
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background-color: red;
+    top: -10px;
+    animation: fall 3s linear forwards;
+}
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>📢 Pengumuman Peringkat Kelas<br>Semester 1 TA 2025/2026</h1>
+
+<input type="text" id="inputData" placeholder="Masukkan Nama atau NISN">
+<button onclick="cekPeringkat()">Lihat Hasil</button>
+
+<div class="result" id="hasil"></div>
+
+<div class="footer">
+Setiap anak adalah juara 🌟
+</div>
+</div>
+
+<!-- AUDIO -->
+<audio id="applause">
+<source src="https://cdn.pixabay.com/audio/2022/03/15/audio_7c0d3c4d55.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const siswa = [
+{nama:"Adieva Ixia Elsa Briana",nisn:"3188813604",peringkat:23},
+{nama:"Ahmad Dzaki Iyas Ardhiansyah",nisn:"3172691826",peringkat:29},
+{nama:"Ahmad Varrel Putra Aditya",nisn:"3175639331",peringkat:25},
+{nama:"Ana Faridatul Afida",nisn:"3171152582",peringkat:15},
+{nama:"Arshaq Zafran Alfariq",nisn:"3173575676",peringkat:3},
+{nama:"Artika Jihan Aprilia",nisn:"3187390953",peringkat:19},
+{nama:"Askara Alvarendra Elhasiq",nisn:"3185933184",peringkat:4},
+{nama:"Assyifa Shakilla",nisn:"3185664723",peringkat:6},
+{nama:"Azkya Nur Almira",nisn:"3178131269",peringkat:18},
+{nama:"Azrina Raya Putri",nisn:"3175626706",peringkat:12},
+{nama:"Bening Azzahra",nisn:"3176942764",peringkat:24},
+{nama:"DHANAN JAYA WAHYU CAHYO BODRONOYO",nisn:"3174439336",peringkat:18},
+{nama:"Dinda Kalila Fauziyah",nisn:"3173145018",peringkat:11},
+{nama:"Dwi Aji Saputra",nisn:"3176919349",peringkat:28},
+{nama:"Elmira Zahra Izzatunnisa",nisn:"3175360052",peringkat:1},
+{nama:"Faiza Aurelia KinanDIta",nisn:"3181005182",peringkat:23},
+{nama:"Latifa Zhifana Lovelita",nisn:"3173476354",peringkat:2},
+{nama:"Muhammad Luthfan Hilmi",nisn:"3176320872",peringkat:27},
+{nama:"Muhammad Septian Khoirul Nuha",nisn:"3178082250",peringkat:20},
+{nama:"Nadhifa Shaqila Arfani",nisn:"3170982687",peringkat:14},
+{nama:"Nadira Alvenia Griselda",nisn:"3177586022",peringkat:18},
+{nama:"NAJWA MIKA IFRINDA",nisn:"3177051744",peringkat:9},
+{nama:"Salsabila Ayu Hanifa",nisn:"3173283213",peringkat:21},
+{nama:"Sima Wakif Aulia",nisn:"3176201452",peringkat:10},
+{nama:"Singgih Saputra",nisn:"3189987523",peringkat:26},
+{nama:"Sultan Alfahrizi",nisn:"3173212926",peringkat:30},
+{nama:"SYAFA NAURA PUTRI",nisn:"3176381796",peringkat:22},
+{nama:"Valendra Bintang Julian",nisn:"3173544638",peringkat:7},
+{nama:"Vidya Rahma Wulandari",nisn:"3178543146",peringkat:8},
+{nama:"Yogi Jagad Permana",nisn:"3172501607",peringkat:5},
+{nama:"Zeolita Maulidya Mumtaz",nisn:"3176367437",peringkat:13}
+];
+
+function buatKonfeti() {
+    for(let i=0;i<80;i++){
+        const conf = document.createElement("div");
+        conf.className="confetti";
+        conf.style.left=Math.random()*100+"vw";
+        conf.style.backgroundColor=`hsl(${Math.random()*360},100%,50%)`;
+        conf.style.animationDuration=(Math.random()*2+2)+"s";
+        document.body.appendChild(conf);
+        setTimeout(()=>conf.remove(),3000);
+    }
+}
+
+function cekPeringkat() {
+    const input = document.getElementById("inputData").value.toLowerCase();
+    const hasil = document.getElementById("hasil");
+    const data = siswa.find(s =>
+        s.nama.toLowerCase() === input || s.nisn === input
+    );
+
+    if (!data) {
+        hasil.style.display="block";
+        hasil.className="result rank-mid";
+        hasil.innerHTML="❌ Data tidak ditemukan.";
+        return;
+    }
+
+    let pesan="", kelas="";
+    if(data.peringkat<=10){
+        kelas="rank-top";
+        pesan="🌟 Selamat! Kamu termasuk 10 besar. Pertahankan prestasi dan jadilah teladan bagi teman-teman.";
+        document.getElementById("applause").play();
+        buatKonfeti();
+    } else {
+        kelas="rank-mid";
+        pesan="💪 Terus semangat belajar. Setiap proses adalah langkah menuju keberhasilan.";
+    }
+
+    hasil.style.display="block";
+    hasil.className="result "+kelas;
+    hasil.innerHTML=`
+    <h3>${data.nama}</h3>
+    <p><b>Peringkat:</b> ${data.peringkat}</p>
+    <p>${pesan}</p>
+    <div class="quote">
+    “Setiap anak memiliki kodrat dan potensi untuk berkembang.”<br>
+    — Ki Hadjar Dewantara
+    </div>
+    `;
+}
+</script>
+
+</body>
+</html>
